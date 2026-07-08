@@ -25,10 +25,10 @@
 
 ## Manual Test
 
-`
+```
 Flap.bat       enable - wait 2s - disable
 Flap.bat 10    enable - wait 10s - disable
-`
+```
 
 **注意：必须重启才会开始监控！**
 
