@@ -1,113 +1,39 @@
-# 🛠 Clash TUN 掉线救星
+﻿# Clash TUN Network Fix
 
-> 一个开机自启的 ICS 自动修复工具 —— 针对 Clash Verge Rev TUN 模式连不上网的坑
-
-## 🎯 这是什么
-
-Clash TUN 模式启动后 → 🌐 外网全挂 → ❌ DNS 解析失败
-
-**手动解决**：去网卡设置里勾选→取消「网络共享」就恢复
-
-**本工具**：把这个操作写成脚本，全自动完成 🤖
-
-| 触发条件 | 反应 |
-|---------|------|
-| ⚡ 开机自动启动 | ✅ 静默运行 |
-| 🌐 检测到断网（ping 不通） | 🚀 自动重置 ICS |
-| 🔄 恢复后 | 😴 切到 5 分钟巡查一次 |
+> Clash Verge Rev TUN: DNS resolve failed after startup, no internet.
+> Manual fix: toggle ICS sharing in adapter settings. This automates it.
 
 ---
 
-## 📦 文件一览
+## How To Use
 
-| 文件 | 作用 | 谁来用 |
-|------|------|--------|
-| `IcsShare.bat` | 🎮 手动开/关 ICS 共享 | 你想手动操作时 |
-| `Flap.bat` | 🔄 一键重置 ICS（开关一次） | 测试用 |
-| `NetMonitor.ps1` | 👁 后台监控 + 自动修复 | 长期运行 |
-| `install-monitor.bat` | 📥 注册开机自启 | **你只需要跑这个** |
-| `uninstall-monitor.bat` | 🗑 卸载开机自启 | 不想用了跑这个 |
+| Scenario | Command |
+|---|---|
+| One-time fix | Flap.bat |
+| Auto fix on boot | install-monitor.bat [+ REBOOT] |
+| Uninstall | uninstall-monitor.bat |
 
----
+## Files
 
-## 🚀 快速开始
+| File | Purpose |
+|---|---|
+| IcsShare.bat | Manual enable/disable ICS sharing |
+| Flap.bat | One-click ICS reset (enable - wait - disable) |
+| NetMonitor.ps1 | Daemon: check 20s, flap on failure, idle 5min |
+| install-monitor.bat | Register startup task (SYSTEM, no login) |
+| uninstall-monitor.bat | Remove startup task |
 
-### 第 1 步 → 装
+## Manual Test
 
-```cmd
-右键 install-monitor.bat → 以管理员身份运行
-```
+`
+Flap.bat       enable - wait 2s - disable
+Flap.bat 10    enable - wait 10s - disable
+`
 
-> ⚠️ 一定要提权！一定要提权！一定要提权！
+**注意：必须重启才会开始监控！**
 
-### 第 2 步 → 重启
-
-重启电脑，任务会在 **系统启动后立即运行**（不需要登录）
-
-### 第 3 步 → 看日志
-
-```
-NetMonitor.log
-```
-
-里面有每次检查和修复的记录，格式长这样：
-
-```
-[2026-07-08 22:40:02] Network status: HEALTHY
-[2026-07-08 22:40:10] Network status: UNHEALTHY - starting flap...
-[2026-07-08 22:40:12] Flap.ps1 completed
-[2026-07-08 22:40:22] Network status: HEALTHY (was unhealthy)
-```
+Log at NetMonitor.log
 
 ---
 
-## 🧪 手动测试
-
-| 你想干嘛 | 命令 |
-|---------|------|
-| 🔍 查看当前有哪些网卡 | `IcsShare.bat enable`（第一次会提权后报错说明无共享，正常） |
-| 🔄 重置一次 ICS | `Flap.bat`（或 `Flap.bat 5` 等 5 秒再关） |
-| 👁 立刻起监控（不重启） | `powershell -File NetMonitor.ps1` |
-
----
-
-## 🔄 整套流程
-
-```
-┌─────────────┐
-│  系统开机    │
-└──────┬──────┘
-       ▼
-┌─────────────┐
-│ NetMonitor  │ ← 计划任务自启（无需登录）
-│ 每 20s 检查  │
-└──────┬──────┘
-       ▼
-┌─────────────┐     ┌─────────────┐
-│ ping 不通？  │ ──→ │ Flap.bat    │
-│ DNS 挂了？   │     │ 重置 ICS    │
-└─────────────┘     └──────┬──────┘
-       │                    ▼
-       │             ┌─────────────┐
-       │             │ 等 10s 恢复   │
-       │             └──────┬──────┘
-       ▼                    ▼
-┌─────────────┐     ┌─────────────┐
-│ 网络正常     │ ←── │ 恢复后      │
-│ 每 5 分钟查  │     │ 切到慢速巡查 │
-└─────────────┘     └─────────────┘
-```
-
----
-
-## 🗑 卸载
-
-```cmd
-右键 uninstall-monitor.bat → 以管理员身份运行
-```
-
-完事。想立刻停掉监控进程，打开任务管理器杀 `powershell.exe` 就行。
-
----
-
-> 📎 关联 Issue: [clash-verge-rev#819](https://github.com/clash-verge-rev/clash-verge-rev/issues/819)
+如果有用的话点个小星星吧 谢谢～
